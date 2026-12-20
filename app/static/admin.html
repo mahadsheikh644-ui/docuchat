@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DocuChat admin</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #f6f7f9; color: #111827; }
+  header { background: #111827; color: #fff; padding: 14px 24px; display: flex; align-items: center; gap: 16px; }
+  header b { font-size: 17px; flex: 1; }
+  header input { width: 280px; }
+  main { display: grid; grid-template-columns: 300px 1fr; gap: 20px; padding: 20px 24px; max-width: 1200px; margin: 0 auto; }
+  @media (max-width: 820px) { main { grid-template-columns: 1fr; } }
+  section { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 18px; margin-bottom: 20px; }
+  h2 { font-size: 15px; margin: 0 0 12px; }
+  label { display: block; font-size: 12px; color: #4b5563; margin: 10px 0 3px; }
+  input, textarea { width: 100%; padding: 8px 10px; border: 1px solid #d1d5db; border-radius: 8px; font: inherit; color: inherit; }
+  textarea { resize: vertical; min-height: 58px; }
+  button { background: #2563eb; color: #fff; border: 0; border-radius: 8px; padding: 8px 14px; font: inherit; cursor: pointer; }
+  button.ghost { background: #fff; color: #374151; border: 1px solid #d1d5db; }
+  button.danger { background: #fff; color: #b91c1c; border: 1px solid #fecaca; }
+  button:disabled { opacity: .5; }
+  .bots div { padding: 9px 10px; border-radius: 8px; cursor: pointer; display: flex; justify-content: space-between; }
+  .bots div:hover { background: #f3f4f6; }
+  .bots div.on { background: #eff6ff; color: #1d4ed8; font-weight: 600; }
+  .muted { color: #6b7280; font-size: 12px; }
+  table { width: 100%; border-collapse: collapse; }
+  td, th { text-align: left; padding: 7px 6px; border-bottom: 1px solid #f0f0f0; }
+  th { font-size: 12px; color: #6b7280; font-weight: 500; }
+  pre { background: #0f172a; color: #e2e8f0; padding: 12px; border-radius: 8px; overflow-x: auto; font-size: 12.5px; white-space: pre-wrap; word-break: break-all; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .drop { border: 2px dashed #cbd5e1; border-radius: 10px; padding: 22px; text-align: center; color: #64748b; cursor: pointer; }
+  .drop.over { border-color: #2563eb; background: #eff6ff; }
+  #toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #111827; color: #fff; padding: 10px 16px; border-radius: 8px; display: none; max-width: 90vw; }
+  .tag { font-size: 11px; padding: 1px 7px; border-radius: 10px; background: #fef3c7; color: #92400e; }
+  .tag.ok { background: #dcfce7; color: #166534; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<header>
+  <b>DocuChat admin</b>
+  <input id="key" type="password" placeholder="Admin key (ADMIN_API_KEY in .env)" autocomplete="off">
+  <button id="connect">Connect</button>
+</header>
+
+<main>
+  <div>
+    <section>
+      <h2>Bots</h2>
+      <div class="bots" id="bots"><span class="muted">Enter the admin key to load bots.</span></div>
+    </section>
+    <section>
+      <h2 id="formTitle">New bot</h2>
+      <form id="botForm">
+        <label>Business name</label><input name="name" required maxlength="120" placeholder="Sunrise Dental Clinic">
+        <label>Welcome message</label><textarea name="welcome_message">Hi! Ask me anything about us.</textarea>
+        <label>When the answer isn't in the documents, tell people to…</label>
+        <input name="fallback_contact" placeholder="call us on 0300 1234567">
+        <label>Websites allowed to use it (comma separated, empty = any)</label>
+        <input name="allowed_origins" placeholder="https://sunrisedental.pk">
+        <label>Color</label><input name="color" type="color" value="#2563eb" style="height:38px;padding:3px">
+        <div class="row" style="margin-top:12px">
+          <button type="submit" id="saveBot">Create bot</button>
+          <button type="button" class="ghost hidden" id="cancelEdit">Cancel</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <div id="detail" class="hidden">
+    <section>
+      <div class="row" style="justify-content:space-between">
+        <h2 id="botName" style="margin:0"></h2>
+        <div class="row">
+          <a id="preview" target="_blank"><button class="ghost">Try it</button></a>
+          <button class="ghost" id="editBot">Edit</button>
+          <button class="danger" id="deleteBot">Delete bot</button>
+        </div>
+      </div>
+      <p class="muted">Put this line before <code>&lt;/body&gt;</code> on the business's website:</p>
+      <pre id="snippet"></pre>
+      <button class="ghost" id="copy">Copy code</button>
+    </section>
+
+    <section>
+      <h2>Documents the bot answers from</h2>
+      <div class="drop" id="drop">Drop PDF, TXT or Markdown files here, or click to choose</div>
+      <input type="file" id="file" multiple accept=".pdf,.txt,.md" class="hidden">
+      <table id="docs" style="margin-top:12px"></table>
+    </section>
+
+    <section>
+      <div class="row" style="justify-content:space-between">
+        <h2 style="margin:0">Questions customers asked</h2>
+        <label class="row" style="margin:0"><input type="checkbox" id="onlyMissing" style="width:auto"> only unanswered</label>
+      </div>
+      <p class="muted">"No answer" means none of the documents covered it: add that information to a document.</p>
+      <table id="questions"></table>
+    </section>
+  </div>
+</main>
+<div id="toast"></div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+let bots = [], current = null, editing = false;
+$("#key").value = localStorage.getItem("docuchat-admin-key") || "";
+
+function toast(msg) {
+  const t = $("#toast"); t.textContent = msg; t.style.display = "block";
+  clearTimeout(t._h); t._h = setTimeout(() => (t.style.display = "none"), 3500);
+}
+function esc(s) { const d = document.createElement("div"); d.textContent = s; return d.innerHTML; }
+
+async function api(path, opts = {}) {
+  const res = await fetch(path, { ...opts, headers: { "X-Admin-Key": $("#key").value, ...(opts.headers || {}) } });
+  if (res.status === 204) return null;
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const d = body.detail;
+    throw new Error(d && d.errors ? d.errors.join("\n") : typeof d === "string" ? d : JSON.stringify(d || res.status));
+  }
+  return body;
+}
+
+async function loadBots(selectId) {
+  try { bots = await api("/api/admin/bots"); }
+  catch (e) { $("#bots").innerHTML = `<span class="muted">${esc(e.message)}</span>`; return; }
+  localStorage.setItem("docuchat-admin-key", $("#key").value);
+  $("#bots").innerHTML = bots.length ? "" : '<span class="muted">No bots yet. Create one below.</span>';
+  for (const b of bots) {
+    const div = document.createElement("div");
+    div.innerHTML = `<span>${esc(b.name)}</span><span class="muted">${b.documents} docs</span>`;
+    if (current && b.id === current.id) div.className = "on";
+    div.onclick = () => select(b.id);
+    $("#bots").appendChild(div);
+  }
+  const id = selectId || (current && current.id);
+  if (id && bots.find((b) => b.id === id)) select(id);
+}
+
+function select(id) {
+  current = bots.find((b) => b.id === id);
+  [...$("#bots").children].forEach((el, i) => (el.className = bots[i] && bots[i].id === id ? "on" : ""));
+  $("#detail").classList.remove("hidden");
+  $("#botName").textContent = current.name;
+  $("#snippet").textContent = `<script src="${location.origin}/widget.js" data-bot="${current.id}" defer><\/script>`;
+  $("#preview").href = `/demo?bot=${encodeURIComponent(current.id)}`;
+  loadDocs(); loadQuestions();
+}
+
+async function loadDocs() {
+  const docs = await api(`/api/admin/bots/${current.id}/documents`);
+  $("#docs").innerHTML = docs.length
+    ? "<tr><th>File</th><th>Characters</th><th>Chunks</th><th></th></tr>" +
+      docs.map((d) => `<tr><td>${esc(d.filename)}</td><td>${d.characters.toLocaleString()}</td><td>${d.chunks}</td>` +
+        `<td style="text-align:right"><button class="danger" data-doc="${d.id}">Remove</button></td></tr>`).join("")
+    : '<tr><td class="muted">No documents yet. The bot can\'t answer anything until you add some.</td></tr>';
+  document.querySelectorAll("[data-doc]").forEach((btn) => (btn.onclick = async () => {
+    if (!confirm("Remove this document? The bot will stop using it.")) return;
+    await api(`/api/admin/bots/${current.id}/documents/${btn.dataset.doc}`, { method: "DELETE" });
+    loadDocs(); loadBots();
+  }));
+}
+
+async function loadQuestions() {
+  const qs = await api(`/api/admin/bots/${current.id}/questions?unanswered_only=${$("#onlyMissing").checked}`);
+  $("#questions").innerHTML = qs.length
+    ? "<tr><th>Question</th><th></th><th>When</th></tr>" +
+      qs.map((q) => `<tr><td>${esc(q.question)}</td><td><span class="tag ${q.answered ? "ok" : ""}">${q.answered ? "answered" : "no answer"}</span></td>` +
+        `<td class="muted">${new Date(q.asked_at).toLocaleString()}</td></tr>`).join("")
+    : '<tr><td class="muted">Nothing yet.</td></tr>';
+}
+
+async function upload(files) {
+  if (!files.length) return;
+  const fd = new FormData();
+  [...files].forEach((f) => fd.append("files", f));
+  $("#drop").textContent = `Reading ${files.length} file(s)… (the first upload also downloads the search model, give it a minute)`;
+  try {
+    const r = await api(`/api/admin/bots/${current.id}/documents`, { method: "POST", body: fd });
+    toast(`Added ${r.added.length} file(s)` + (r.errors.length ? `. Skipped: ${r.errors.join("; ")}` : ""));
+  } catch (e) { toast(e.message); }
+  $("#drop").textContent = "Drop PDF, TXT or Markdown files here, or click to choose";
+  $("#file").value = "";
+  loadDocs(); loadBots();
+}
+
+function resetForm() {
+  editing = false; $("#botForm").reset();
+  $("#formTitle").textContent = "New bot"; $("#saveBot").textContent = "Create bot";
+  $("#cancelEdit").classList.add("hidden");
+}
+
+$("#connect").onclick = () => loadBots();
+$("#key").onkeydown = (e) => e.key === "Enter" && loadBots();
+$("#onlyMissing").onchange = loadQuestions;
+$("#copy").onclick = () => navigator.clipboard.writeText($("#snippet").textContent).then(() => toast("Copied"));
+$("#cancelEdit").onclick = resetForm;
+$("#editBot").onclick = () => {
+  editing = true; const f = $("#botForm");
+  for (const k of ["name", "welcome_message", "fallback_contact", "allowed_origins", "color"]) f[k].value = current[k];
+  $("#formTitle").textContent = "Edit " + current.name; $("#saveBot").textContent = "Save";
+  $("#cancelEdit").classList.remove("hidden");
+};
+$("#deleteBot").onclick = async () => {
+  if (!confirm(`Delete "${current.name}" and all its documents? This can't be undone.`)) return;
+  await api(`/api/admin/bots/${current.id}`, { method: "DELETE" });
+  current = null; $("#detail").classList.add("hidden"); loadBots();
+};
+$("#botForm").onsubmit = async (e) => {
+  e.preventDefault();
+  const body = JSON.stringify(Object.fromEntries(new FormData(e.target)));
+  try {
+    const bot = editing
+      ? await api(`/api/admin/bots/${current.id}`, { method: "PUT", body, headers: { "Content-Type": "application/json" } })
+      : await api("/api/admin/bots", { method: "POST", body, headers: { "Content-Type": "application/json" } });
+    toast(editing ? "Saved" : "Bot created. Now add documents.");
+    resetForm(); loadBots(bot.id);
+  } catch (err) { toast(err.message); }
+};
+const drop = $("#drop");
+drop.onclick = () => $("#file").click();
+$("#file").onchange = (e) => upload(e.target.files);
+drop.ondragover = (e) => { e.preventDefault(); drop.classList.add("over"); };
+drop.ondragleave = () => drop.classList.remove("over");
+drop.ondrop = (e) => { e.preventDefault(); drop.classList.remove("over"); upload(e.dataTransfer.files); };
+if ($("#key").value) loadBots();
+</script>
+</body>
+</html>

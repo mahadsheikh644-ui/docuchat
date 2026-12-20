@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sunrise Dental Clinic (DocuChat demo)</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Georgia, "Times New Roman", serif; color: #1f2937; background: #fffdf8; }
+  .banner { background: #111827; color: #e5e7eb; font: 13px system-ui, sans-serif; padding: 8px 16px; text-align: center; }
+  .banner a { color: #93c5fd; }
+  header { display: flex; justify-content: space-between; align-items: center; padding: 22px 6vw; border-bottom: 1px solid #eee5d3; }
+  .logo { font-size: 22px; font-weight: bold; color: #0f766e; }
+  nav a { margin-left: 22px; color: #374151; text-decoration: none; font-family: system-ui, sans-serif; font-size: 15px; }
+  .hero { padding: 80px 6vw 70px; background: linear-gradient(135deg, #ecfdf5, #fff7e6); }
+  .hero h1 { font-size: clamp(32px, 5vw, 54px); margin: 0 0 16px; max-width: 760px; line-height: 1.1; }
+  .hero p { font: 19px/1.6 system-ui, sans-serif; color: #4b5563; max-width: 600px; }
+  .cta { display: inline-block; margin-top: 18px; background: #0f766e; color: #fff; padding: 13px 22px; border-radius: 10px; text-decoration: none; font-family: system-ui, sans-serif; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; padding: 50px 6vw; }
+  .card { background: #fff; border: 1px solid #eee5d3; border-radius: 14px; padding: 22px; }
+  .card h3 { margin: 0 0 8px; color: #0f766e; }
+  .card p { margin: 0; font: 15px/1.5 system-ui, sans-serif; color: #4b5563; }
+  .try { padding: 0 6vw 80px; font: 15px/1.6 system-ui, sans-serif; color: #4b5563; }
+  .try code { background: #f3f4f6; padding: 2px 6px; border-radius: 5px; }
+  footer { padding: 24px 6vw; border-top: 1px solid #eee5d3; font: 13px system-ui, sans-serif; color: #6b7280; }
+</style>
+</head>
+<body>
+<div class="banner">Demo website for a made-up clinic. The chat button (bottom right) is DocuChat. <a href="/admin">Admin</a> · <a href="/docs">API docs</a></div>
+<header>
+  <div class="logo">☀ Sunrise Dental</div>
+  <nav><a href="#">Services</a><a href="#">Prices</a><a href="#">Book</a><a href="#">Contact</a></nav>
+</header>
+<section class="hero">
+  <h1>Gentle dental care for the whole family</h1>
+  <p>Check-ups, whitening, braces and emergency appointments in the heart of Model Town, Lahore.</p>
+  <a class="cta" href="#">Book an appointment</a>
+</section>
+<section class="cards">
+  <div class="card"><h3>Check-ups</h3><p>Exam, X-rays and cleaning in one visit.</p></div>
+  <div class="card"><h3>Whitening</h3><p>Brighter teeth in a single 60-minute session.</p></div>
+  <div class="card"><h3>Braces</h3><p>Metal, ceramic and clear aligners for teens and adults.</p></div>
+  <div class="card"><h3>Emergencies</h3><p>Same-day slots for pain, swelling and broken teeth.</p></div>
+</section>
+<section class="try">
+  <p><b>Try asking the chat:</b> <code>How much is teeth whitening?</code> <code>Are you open on Sunday?</code>
+  <code>Can I pay in installments for braces?</code> <code>What if I'm late?</code> or something it can't know, like <code>Do you sell car insurance?</code></p>
+</section>
+<footer>© Sunrise Dental Clinic (fictional) · Powered by DocuChat</footer>
+
+<script>
+  // Load the widget exactly like a customer's website would, using ?bot=<id> to preview other bots.
+  var bot = new URLSearchParams(location.search).get("bot") || "bot_demo";
+  var s = document.createElement("script");
+  s.src = "/widget.js";
+  s.defer = true;
+  s.dataset.bot = bot;
+  s.dataset.open = "true";
+  document.body.appendChild(s);
+</script>
+</body>
+</html>
