@@ -1,5 +1,7 @@
 # DocuChat
 
+[![Tests](https://github.com/mahadsheikh644-ui/docuchat/actions/workflows/ci.yml/badge.svg)](https://github.com/mahadsheikh644-ui/docuchat/actions/workflows/ci.yml)
+
 **An AI support chatbot that answers customers using a business's own documents.**
 Upload a price list, FAQ or policy PDF; paste one line of code into the website; customers get
 instant answers that come from those documents, with the source shown, and a polite
