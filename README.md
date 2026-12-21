@@ -64,7 +64,7 @@ Chat:    question -> embed -> Qdrant: 5 closest chunks for this bot -> drop weak
 
 ## Run it
 
-### With Docker (recommended)
+### With Docker
 
 ```bash
 python3 scripts/init_env.py      # creates .env with a random admin key (printed once)
@@ -145,9 +145,7 @@ Admin endpoints need the header `X-Admin-Key`.
   switch `EMBEDDING_MODEL` to a multilingual model and re-upload the documents.
 - Possible additions: hand-off to WhatsApp, website crawling as a document source, answer feedback buttons.
 
-## What I can build for you
+## Want one for your site?
 
-**An AI assistant for your website that knows your business.** I set it up with your price
-lists, FAQs and policies, match it to your brand, and install it on your site. It answers
-customers day and night, tells them to call you when it doesn't know, and shows you every
-question people ask, so you can see what your customers want.
+Send me your price list, FAQ or policies and I can set this up on your website in your colours. You'll
+also see every question people ask, which is often the most useful part.
